@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
+const e = require('express');
 
 // Nodemailer transporter
 const transporter = nodemailer.createTransport({
@@ -21,14 +22,14 @@ const otpStore = new Map();
 const generateOTP = () => crypto.randomInt(100000, 999999).toString();
 
 /**
- * Send OTP
+ * Send OTP for registration
  */
 exports.sendOtp = async (req, res) => {
   try {
     const { firstName, lastName, email, password } = req.body;
 
     if (!firstName || !lastName || !email || !password) {
-      return res.status(400).json({ success: false, message: 'All fields are required' });
+      return res.status(400).json({ success: false, message: 'All fields are required. you have missed this field',error: req.body });
     }
 
     const existingUser = await User.findOne({ email });
@@ -158,7 +159,7 @@ exports.login = async (req, res) => {
       from: process.env.EMAIL_USER,
       to: user.email,
       subject: 'New Login Alert',
-      text: `Hello ${user.firstName},\n\nWe noticed a new login to your account on ${time} from ${deviceInfo}, IP: ${location}. If this was you, no further action is needed. If you did not log in, please reset your password immediately.`,
+      text: `Hello ${user.firstName},\n\nWe noticed a new login to your account on ${time}. If this was you, no further action is needed. If you did not log in, please reset your password immediately.`,
     };
     await transporter.sendMail(mailOptions);
     res.status(200).json({
