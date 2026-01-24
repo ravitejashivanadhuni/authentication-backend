@@ -22,7 +22,7 @@ const otpStore = new Map();
 const generateOTP = () => crypto.randomInt(100000, 999999).toString();
 
 /**
- * Send OTP for registration
+ * Send OTP for registration using email
  */
 exports.sendOtp = async (req, res) => {
   try {
